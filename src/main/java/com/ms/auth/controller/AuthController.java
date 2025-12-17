@@ -1,6 +1,7 @@
 package com.ms.auth.controller;
 
 import com.ms.auth.dto.AuthResponse;
+import com.ms.auth.dto.CurrentUserDTO;
 import com.ms.auth.dto.LoginRequest;
 import com.ms.auth.dto.RegisterRequest;
 import com.ms.auth.service.AuthService;
@@ -38,6 +39,14 @@ public class AuthController {
     public ResponseEntity<AuthResponse> validateToken(@RequestHeader("Authorization") String authorization) {
         String token = authorization.replace("Bearer ", "");
         AuthResponse response = authService.validateToken(token);
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/current-user")
+    @Operation(summary = "Get current user info", description = "Extracts user information from JWT token")
+    public ResponseEntity<CurrentUserDTO> getCurrentUser(@RequestHeader("Authorization") String authorization) {
+        String token = authorization.replace("Bearer ", "");
+        CurrentUserDTO response = authService.getCurrentUser(token);
         return ResponseEntity.ok(response);
     }
 }

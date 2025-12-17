@@ -2,6 +2,7 @@ package com.ms.auth.service;
 
 import com.ms.auth.client.UserServiceClient;
 import com.ms.auth.dto.AuthResponse;
+import com.ms.auth.dto.CurrentUserDTO;
 import com.ms.auth.dto.LoginRequest;
 import com.ms.auth.dto.RegisterRequest;
 import com.ms.auth.dto.UserCreateDTO;
@@ -97,6 +98,22 @@ public class AuthService {
         }
 
         return AuthResponse.of(token, userId, email, role);
+    }
+
+    public CurrentUserDTO getCurrentUser(String token) {
+        if (jwtService.isTokenExpired(token)) {
+            throw new InvalidCredentialsException("Token expired");
+        }
+
+        String email = jwtService.extractEmail(token);
+        String role = jwtService.extractRole(token);
+        Long userId = jwtService.extractUserId(token);
+
+        if (!jwtService.validateToken(token, email)) {
+            throw new InvalidCredentialsException("Invalid token");
+        }
+
+        return CurrentUserDTO.of(userId, email, role);
     }
 }
 
